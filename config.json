@@ -1,0 +1,15 @@
+{
+  "extract": {
+    "video_path": "dataset/videos/A.mp4",
+    "output_dir": "dataset/images",
+    "frame_interval": 30
+  },
+  "split": {
+    "images_dir": "dataset/images",
+    "labels_dir": "dataset/labels",
+    "output_dir": "dataset/split",
+    "train_rate": 0.8,
+    "val_rate": 0.1,
+    "test_rate": 0.1
+  }
+}

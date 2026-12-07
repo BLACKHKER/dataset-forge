@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Licensed under the GNU Affero General Public License version 3. See LICENSE.
+# Licensed under the GNU Affero General Public License version 3. See LICENSE
 """
 @Author  ：BLACKHKER
 @Date    ：2024/7/18 15:26
@@ -12,9 +12,11 @@ import random
 import shutil
 from pathlib import Path
 
+from config import load_config
+
 
 def split_data(file_path, xml_path, new_file_path, train_rate, val_rate, test_rate):
-    """先校验并按文件名配对，再复制到空的输出目录；不修改原始数据。"""
+    """先校验并按文件名配对，再复制到空的输出目录；不修改原始数据"""
     rates = (train_rate, val_rate, test_rate)
     if not all(math.isfinite(rate) and 0 <= rate <= 1 for rate in rates):
         raise ValueError("划分比例必须是 0～1 之间的有限数值")
@@ -58,7 +60,7 @@ def split_data(file_path, xml_path, new_file_path, train_rate, val_rate, test_ra
     if missing:
         raise FileNotFoundError(f"{len(missing)} 张图片缺少同名 TXT 标签：{', '.join(missing)}")
 
-    # 只打乱已配好的图片/标签对，忽略 classes.txt 和其他无关文件。
+    # 只打乱已配好的图片/标签对，忽略 classes.txt 和其他无关文件
     random.Random(0).shuffle(pairs)
     total = len(pairs)
     train_end = int(train_rate * total)
@@ -81,7 +83,15 @@ def split_data(file_path, xml_path, new_file_path, train_rate, val_rate, test_ra
 
 
 if __name__ == "__main__":
-    file_path = r"S:\PyCharmWorkspace\labelimg\JPEGImages"
-    txt_path = r"S:\PyCharmWorkspace\labelimg\Annotations"
-    new_file_path = r"S:\PyCharmWorkspace\labelimg\split_data_file"
-    split_data(file_path, txt_path, new_file_path, train_rate=0.8, val_rate=0.2, test_rate=0.0)
+    try:
+        settings = load_config("split")
+        split_data(
+            settings["images_dir"],
+            settings["labels_dir"],
+            settings["output_dir"],
+            train_rate=settings["train_rate"],
+            val_rate=settings["val_rate"],
+            test_rate=settings["test_rate"],
+        )
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from None

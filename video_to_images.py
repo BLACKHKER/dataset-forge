@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Licensed under the GNU Affero General Public License version 3. See LICENSE.
+# Licensed under the GNU Affero General Public License version 3. See LICENSE
 """
 @Author  ：Zhao
 @Date    ： 14:22
@@ -11,6 +11,8 @@
 import os
 import cv2
 import time
+
+from config import load_config
 
 
 def extract_frames(video_path, output_dir, frame_interval=60):
@@ -62,8 +64,12 @@ def extract_frames(video_path, output_dir, frame_interval=60):
 
 
 if __name__ == "__main__":
-    video_path = "../data/video/A.mp4"  # 视频路径/文件名
-    output_dir = "../data/output_frames"  # 帧的输出目录
-    frame_interval = 3  # 提取一张图片帧的帧间隔
-
-    extract_frames(video_path, output_dir, frame_interval)
+    try:
+        settings = load_config("extract")
+        extract_frames(
+            settings["video_path"],
+            settings["output_dir"],
+            settings["frame_interval"],
+        )
+    except (OSError, ValueError) as exc:
+        raise SystemExit(str(exc)) from None
