@@ -16,7 +16,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = PROJECT_ROOT / "config.json"
 PATH_KEYS = {
-    "extract": ("video_path", "output_dir"),
+    "extract": ("video_dir", "output_dir"),
     "split": ("images_dir", "labels_dir", "output_dir"),
     "deduplicate": ("images_dir", "duplicates_dir"),
 }

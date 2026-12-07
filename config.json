@@ -1,6 +1,6 @@
 {
   "extract": {
-    "video_path": "dataset/videos/F.mp4",
+    "video_dir": "dataset/videos",
     "output_dir": "dataset/images",
     "frame_interval": 5
   },
@@ -12,7 +12,7 @@
     "max_changed_ratio": 0.003,
     "block_size": 32,
     "max_block_changed_ratio": 0.5,
-    "dry_run": true
+    "dry_run": false
   },
   "split": {
     "images_dir": "dataset/images",

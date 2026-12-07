@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License version 3. See LICENSE
 """
-@Author  ：BLACKHKER
+@Author  ：Zhao
 @Date    ：2024/7/18 15:26
 @File    ：split_data.py
 @Description: 按同名图片和 YOLO TXT 标签划分训练集、验证集、测试集
 @Version 1.1
 """
+
 import math
 import random
 import shutil
