@@ -6,4 +6,5 @@ __pycache__/
 *.iml
 
 /dataset/
+/duplicate_frames/
 

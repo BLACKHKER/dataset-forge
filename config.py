@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Licensed under the GNU Affero General Public License version 3. See LICENSE
-"""读取项目配置；所有相对数据路径均以项目根目录为基准"""
+"""
+@Author  ：Zhao
+@Date    ： 14:22
+@File    ：config.py
+@Description: 读取并校验 JSON 配置，将相对路径统一解析为项目根目录下的绝对路径
+@Version 1.0
+"""
 
 import json
 import math
@@ -12,7 +18,33 @@ CONFIG_PATH = PROJECT_ROOT / "config.json"
 PATH_KEYS = {
     "extract": ("video_path", "output_dir"),
     "split": ("images_dir", "labels_dir", "output_dir"),
+    "deduplicate": ("images_dir", "duplicates_dir"),
 }
+DEDUPLICATE_DEFAULTS = {
+    "mode": "static",
+    "pixel_noise_threshold": 12,
+    "max_changed_ratio": 0.003,
+    "block_size": 32,
+    "max_block_changed_ratio": 0.5,
+}
+
+
+def validate_deduplicate_options(dry_run, mode="static", pixel_noise_threshold=12,
+                                 max_changed_ratio=0.003, block_size=32,
+                                 max_block_changed_ratio=0.5):
+    """校验重复检测模式、噪声容差、变化比例和预览开关"""
+    if type(dry_run) is not bool:
+        raise ValueError("deduplicate.dry_run 必须是 true 或 false")
+    if mode not in ("exact", "static"):
+        raise ValueError("deduplicate.mode 必须是 exact 或 static")
+    if type(pixel_noise_threshold) is not int or not 0 <= pixel_noise_threshold <= 255:
+        raise ValueError("deduplicate.pixel_noise_threshold 必须是 0～255 之间的整数")
+    if type(block_size) is not int or not 1 <= block_size <= 1024:
+        raise ValueError("deduplicate.block_size 必须是 1～1024 之间的整数")
+    for key, value in (("max_changed_ratio", max_changed_ratio),
+                       ("max_block_changed_ratio", max_block_changed_ratio)):
+        if type(value) not in (int, float) or not 0 <= value <= 1:
+            raise ValueError("deduplicate.{} 必须是 0～1 之间的有限数值".format(key))
 
 
 def load_config(section):
@@ -50,6 +82,14 @@ def load_config(section):
         interval = settings.get("frame_interval")
         if type(interval) is not int or interval <= 0:
             raise ValueError("extract.frame_interval 必须是正整数")
+    elif section == "deduplicate":
+        for key, value in DEDUPLICATE_DEFAULTS.items():
+            settings.setdefault(key, value)
+        validate_deduplicate_options(
+            settings.get("dry_run"), settings["mode"], settings["pixel_noise_threshold"],
+            settings["max_changed_ratio"], settings["block_size"],
+            settings["max_block_changed_ratio"],
+        )
     else:
         rates = []
         for key in ("train_rate", "val_rate", "test_rate"):
