@@ -19,6 +19,7 @@ PATH_KEYS = {
     "extract": ("video_dir", "output_dir"),
     "split": ("images_dir", "labels_dir", "output_dir"),
     "deduplicate": ("images_dir", "duplicates_dir"),
+    "labelimg": ("classes_file",),
 }
 DEDUPLICATE_DEFAULTS = {
     "mode": "static",
@@ -90,7 +91,11 @@ def load_config(section):
             settings["max_changed_ratio"], settings["block_size"],
             settings["max_block_changed_ratio"],
         )
-    else:
+    elif section == "labelimg":
+        executable = settings.setdefault("executable", "auto")
+        if not isinstance(executable, str) or not executable.strip():
+            raise ValueError("labelimg.executable 必须为 auto、程序名称或程序路径")
+    elif section == "split":
         rates = []
         for key in ("train_rate", "val_rate", "test_rate"):
             rate = settings.get(key)
